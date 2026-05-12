@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Racional do Projeto · Diagnóstico Self-Service como Canal de Demanda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF7;
+    --bg-dark: #0A0A0A;
+    --surface: #FFFFFF;
+    --surface-soft: #F4F4F0;
+    --text: #18181B;
+    --text-soft: #3F3F46;
+    --muted: #71717A;
+    --border: #E4E4E7;
+    --accent: #FF5C28;
+    --accent-soft: #FFF1EB;
+    --content: #6366F1;
+    --edicao: #F59E0B;
+    --visualizacao: #06B6D4;
+    --n3: #A855F7;
+    --green: #16A34A;
+    --red: #DC2626;
+    --radius-sm: 8px;
+    --radius: 14px;
+    --radius-lg: 20px;
+    --container: 1200px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.55; font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: var(--container); margin: 0 auto; padding: 0 28px; }
+  section { padding: 72px 0; border-bottom: 1px solid var(--border); }
+  section.dark { background: var(--bg-dark); color: white; border-color: rgba(255,255,255,0.08); }
+  section.dark h2, section.dark h3, section.dark h4 { color: white; }
+  section.dark .lead { color: rgba(255,255,255,0.75); }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent);
+    padding: 6px 14px; border-radius: 999px;
+    background: var(--accent-soft); margin-bottom: 18px;
+  }
+  section.dark .eyebrow { background: rgba(255,92,40,0.15); }
+  h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1.02; font-weight: 800; letter-spacing: -0.03em; }
+  h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
+  h3 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; }
+  h4 { font-size: 20px; font-weight: 700; }
+  h5 { font-size: 16px; font-weight: 600; }
+  .lead { font-size: 19px; color: var(--text-soft); max-width: 800px; }
+  p { color: var(--text-soft); }
+  section.dark p { color: rgba(255,255,255,0.78); }
+
+  /* ─── Hero ─── */
+  .hero { padding: 120px 0 80px; background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%); }
+  .hero h1 .accent { color: var(--accent); }
+  .hero .meta {
+    display: flex; gap: 20px; align-items: center;
+    margin-top: 32px; font-size: 14px; color: var(--muted);
+  }
+  .hero .meta strong { color: var(--text); font-weight: 600; }
+  .hero .meta .dot { width: 4px; height: 4px; background: var(--muted); border-radius: 50%; }
+
+  /* ─── TOC ─── */
+  .toc {
+    background: var(--surface); padding: 36px;
+    border-radius: var(--radius-lg); border: 1px solid var(--border);
+    margin-top: 44px;
+  }
+  .toc h5 { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; }
+  .toc ol { list-style: none; counter-reset: tocnum; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; }
+  .toc li { counter-increment: tocnum; padding: 4px 0; }
+  .toc li::before { content: counter(tocnum, decimal-leading-zero) " · "; color: var(--accent); font-weight: 600; font-size: 13px; }
+  .toc a { color: var(--text); font-size: 15px; font-weight: 500; }
+  .toc a:hover { color: var(--accent); }
+
+  /* ─── Big numbers / stat blocks ─── */
+  .stat-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+    margin-top: 36px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 26px; border-radius: var(--radius);
+  }
+  .stat-card .num { font-size: 44px; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; line-height: 1; }
+  .stat-card .num.bad { color: var(--red); }
+  .stat-card .num.good { color: var(--green); }
+  .stat-card .num.neutral { color: var(--text); }
+  .stat-card .label { font-size: 13px; color: var(--muted); margin-top: 8px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .stat-card .desc { font-size: 13.5px; color: var(--text-soft); margin-top: 8px; }
+  section.dark .stat-card { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.10); }
+  section.dark .stat-card .desc { color: rgba(255,255,255,0.65); }
+  section.dark .stat-card .label { color: rgba(255,255,255,0.55); }
+  section.dark .stat-card .num.neutral { color: white; }
+
+  /* ─── Two-column block ─── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 36px; align-items: start; }
+  .two-col .col h4 { margin-bottom: 12px; }
+
+  /* ─── Cards grid ─── */
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    margin-top: 36px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px;
+  }
+  section.dark .card { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.10); }
+  .card .icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 18px;
+  }
+  .card h4 { margin-bottom: 8px; }
+  .card p { font-size: 14.5px; line-height: 1.55; }
+  section.dark .card p { color: rgba(255,255,255,0.70); }
+
+  /* ─── Funnel diagram ─── */
+  .funnel { background: var(--bg-dark); color: white; padding: 80px 0; }
+  .funnel-board {
+    margin-top: 48px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: var(--radius-lg);
+    padding: 44px 36px;
+  }
+  .funnel-layer { margin-bottom: 36px; }
+  .funnel-layer:last-child { margin-bottom: 0; }
+  .funnel-label {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--accent); font-weight: 700; margin-bottom: 14px;
+  }
+  .funnel-row {
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .funnel-pill {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px; padding: 10px 18px;
+    font-size: 14px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .funnel-pill.center {
+    background: var(--accent); color: white; border-color: var(--accent);
+    font-weight: 700;
+  }
+  .funnel-arrow {
+    text-align: center; color: rgba(255,255,255,0.30); font-size: 22px;
+    padding: 8px 0;
+  }
+  .funnel-grid-2 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px;
+  }
+  .funnel-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: var(--radius); padding: 22px;
+  }
+  .funnel-card h5 { color: white; margin-bottom: 8px; font-size: 15px; }
+  .funnel-card p { font-size: 13.5px; color: rgba(255,255,255,0.65); }
+
+  /* ─── Comparison Salvy ─── */
+  .compare-table {
+    margin-top: 32px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden;
+  }
+  .compare-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    padding: 18px 24px; border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-row.header {
+    background: var(--bg); font-weight: 600; font-size: 13px;
+    text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+  }
+  .compare-row .col { font-size: 14.5px; color: var(--text-soft); padding-right: 16px; }
+  .compare-row .col strong { color: var(--text); font-weight: 600; }
+
+  /* ─── Steps numbered ─── */
+  .steps-vert { margin-top: 32px; display: flex; flex-direction: column; gap: 18px; }
+  .step-vert {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 26px;
+    display: grid; grid-template-columns: 80px 1fr; gap: 24px;
+    align-items: center;
+  }
+  .step-vert .num {
+    font-size: 44px; font-weight: 800; color: var(--accent);
+    letter-spacing: -0.02em; line-height: 1;
+  }
+  .step-vert h4 { margin-bottom: 6px; }
+  .step-vert p { font-size: 14.5px; }
+
+  /* ─── KPI table ─── */
+  .kpi-grid {
+    margin-top: 32px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px;
+    display: flex; gap: 18px; align-items: center;
+  }
+  .kpi .icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    flex-shrink: 0;
+  }
+  .kpi .body h5 { font-size: 14.5px; margin-bottom: 4px; }
+  .kpi .body p { font-size: 13.5px; color: var(--text-soft); }
+
+  /* ─── Decisions list ─── */
+  .decisions { margin-top: 28px; }
+  .decision {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 26px;
+    margin-bottom: 12px;
+    display: grid; grid-template-columns: 200px 1fr; gap: 24px;
+    align-items: start;
+  }
+  .decision .what {
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .decision .why { font-size: 14.5px; color: var(--text-soft); }
+  .decision .why strong { color: var(--text); }
+
+  /* ─── Roadmap fases ─── */
+  .roadmap-grid {
+    margin-top: 36px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px;
+  }
+  .roadmap-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px;
+    position: relative;
+  }
+  .roadmap-card.now {
+    background: var(--accent-soft); border-color: #FFD4C2;
+  }
+  .roadmap-card .phase {
+    display: inline-block;
+    background: var(--text); color: white;
+    padding: 5px 12px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  .roadmap-card.now .phase { background: var(--accent); }
+  .roadmap-card h4 { margin-bottom: 8px; }
+  .roadmap-card .status { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; font-weight: 600; }
+  .roadmap-card ul { list-style: none; padding: 0; }
+  .roadmap-card li { font-size: 14px; color: var(--text-soft); padding: 6px 0; padding-left: 22px; position: relative; }
+  .roadmap-card li::before {
+    content: '→'; position: absolute; left: 0;
+    color: var(--accent); font-weight: 700;
+  }
+  .roadmap-card.now li::before { content: '✓'; color: var(--green); }
+
+  /* ─── Mini callout ─── */
+  .callout {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    padding: 20px 24px; border-radius: var(--radius-sm);
+    margin-top: 28px;
+  }
+  .callout p { color: var(--text); font-size: 15px; }
+  .callout strong { color: var(--text); font-weight: 700; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 980px) {
+    section { padding: 56px 0; }
+    .hero { padding: 80px 0 56px; }
+    .stat-row { grid-template-columns: 1fr 1fr; }
+    .two-col, .cards-grid, .roadmap-grid, .kpi-grid, .funnel-grid-2 { grid-template-columns: 1fr; }
+    .compare-row { grid-template-columns: 1fr; gap: 8px; padding: 14px 18px; }
+    .decision { grid-template-columns: 1fr; gap: 8px; }
+    .step-vert { grid-template-columns: 60px 1fr; gap: 18px; padding: 22px; }
+    .toc ol { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════ CAPA ═══════ -->
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">Racional do projeto · Cloud Humans BizDev</span>
+    <h1>Diagnóstico self-service<br><span class="accent">como canal de geração de demanda.</span></h1>
+    <p class="lead" style="margin-top: 26px;">Por que estamos transformando o Diagnóstico Comercial Automatizado num produto self-service público — e como ele pode fechar o gap de conversão do outbound do nosso ciclo atual.</p>
+    <div class="meta">
+      <span><strong>Owner:</strong> Arthur Monteiro</span><span class="dot"></span>
+      <span><strong>Stakeholders:</strong> BizDev, Sales, CS</span><span class="dot"></span>
+      <span><strong>Status:</strong> MVP funcional pronto · pendente deploy</span><span class="dot"></span>
+      <span><strong>Data:</strong> Maio/2026</span>
+    </div>
+
+    <div class="toc">
+      <h5>Conteúdo</h5>
+      <ol>
+        <li><a href="#problema">O problema que motivou o projeto</a></li>
+        <li><a href="#hipotese">A hipótese estratégica</a></li>
+        <li><a href="#porque">Por que vai funcionar — 4 razões</a></li>
+        <li><a href="#benchmark">Benchmark Salvy</a></li>
+        <li><a href="#funil">Funil completo de demanda</a></li>
+        <li><a href="#operacao">Operação no detalhe (Airtable, RACI, SLA)</a></li>
+        <li><a href="#lp">Arquitetura da landing page</a></li>
+        <li><a href="#dados">Cases reais e ancoragem honesta</a></li>
+        <li><a href="#decisoes">Decisões importantes tomadas</a></li>
+        <li><a href="#roadmap">Roadmap em 3 fases</a></li>
+        <li><a href="#kpis">KPIs e como medir sucesso</a></li>
+        <li><a href="#projecao">Listas a atacar + projeção de impacto</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 1. PROBLEMA ═══════ -->
+<section id="problema">
+  <div class="container">
+    <span class="eyebrow">01 · O problema</span>
+    <h2>O outbound está no ritmo de volume — <span style="color: var(--accent)">mas o motor de conversão quebrou.</span></h2>
+    <p class="lead" style="margin-top: 14px;">Snapshot do mês até 11/05 (33% do ciclo completo, 7 de 21 dias úteis):</p>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="num good">92%</div>
+        <div class="label">Toques vs Esperado</div>
+        <div class="desc">491 toques realizados de 533 esperados. Volume está em dia.</div>
+      </div>
+      <div class="stat-card">
+        <div class="num bad">35%</div>
+        <div class="label">Reuniões vs Esperado</div>
+        <div class="desc">14 reuniões de 40 esperadas. Conversão está quebrada.</div>
+      </div>
+      <div class="stat-card">
+        <div class="num bad">3,9%</div>
+        <div class="label">Conversão toque→agendamento</div>
+        <div class="desc">19 agendamentos / 491 toques. Precisaríamos de 7,5% pra bater meta.</div>
+      </div>
+      <div class="stat-card">
+        <div class="num bad">42</div>
+        <div class="label">Reuniões projetadas no mês</div>
+        <div class="desc">Vs meta de 120. Gap = 78 reuniões (65% da meta).</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><strong>O diagnóstico chave:</strong> mesmo se a gente bater 100% da meta de toques (1.600), com a conversão atual (3,9%) chegamos a apenas 62 reuniões — metade da meta. <strong>Volume não resolve o problema.</strong> Precisamos de uma alavanca nova de conversão.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 2. HIPÓTESE ═══════ -->
+<section id="hipotese" class="dark">
+  <div class="container">
+    <span class="eyebrow">02 · Hipótese estratégica</span>
+    <h2>E se o nosso próprio diagnóstico virasse o gatilho de demanda?</h2>
+    <p class="lead" style="margin-top: 14px;">O Diagnóstico Comercial Automatizado já existe internamente — usado em vendas como ferramenta de discovery. A hipótese: transformá-lo num <strong style="color:white">produto público self-service</strong> que qualifica o lead, entrega valor antes da reunião e inverte a polaridade do contato.</p>
+
+    <div class="two-col" style="margin-top: 44px;">
+      <div class="col">
+        <h4 style="color: rgba(255,255,255,0.5); font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 16px;">❌ Outbound tradicional (modelo atual)</h4>
+        <ul style="list-style: none; padding: 0;">
+          <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.75); font-size: 15px;">• BizDev manda mensagem fria oferecendo reunião</li>
+          <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.75); font-size: 15px;">• Lead não vê valor antes de comprometer 30 min</li>
+          <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.75); font-size: 15px;">• Resistência alta — 3,9% conversão hoje</li>
+          <li style="padding: 8px 0; color: rgba(255,255,255,0.75); font-size: 15px;">• Precisa de NDA, longas negociações, retrabalho</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h4 style="color: var(--accent); font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 16px;">✓ Diagnóstico self-service (modelo novo)</h4>
+        <ul style="list-style: none; padding: 0;">
+          <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.92); font-size: 15px;">• Lead acessa LP, sobe CSV e <strong style="color:var(--accent)">já investe esforço</strong></li>
+          <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.92); font-size: 15px;">• Recebe valor real (teto de automação) <strong style="color:var(--accent)">antes</strong> de qualquer reunião</li>
+          <li style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.92); font-size: 15px;">• Qualificação na porta: +4.500 tickets/mês, +5 ops</li>
+          <li style="padding: 8px 0; color: rgba(255,255,255,0.92); font-size: 15px;">• Sem NDA inicial — self-service mata fricção</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="background: rgba(255,92,40,0.12); border-color: var(--accent);">
+      <p style="color: white;"><strong style="color: var(--accent)">Meta de impacto:</strong> mover a conversão de toque→reunião de <strong>3,9% → 7,5%+</strong>. Não pelo volume, mas pela qualidade do contato — quem chega via diagnóstico já está aquecido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 3. POR QUE VAI FUNCIONAR ═══════ -->
+<section id="porque">
+  <div class="container">
+    <span class="eyebrow">03 · Por que vai funcionar</span>
+    <h2>4 razões estruturais.</h2>
+    <p class="lead" style="margin-top: 14px;">Não é só "melhor outbound". É uma mudança de modelo na geração de demanda.</p>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="icon">🔄</div>
+        <h4>Inverte a polaridade</h4>
+        <p>Em vez de a gente perseguir o lead pedindo reunião, o lead vem até nós com a operação dele já mapeada. Esforço dele = sinal de intenção.</p>
+      </div>
+      <div class="card">
+        <div class="icon">💎</div>
+        <h4>Entrega valor antes da reunião</h4>
+        <p>O cara recebe um relatório acionável (teto de automação, ROI, conteúdos ideais) sem precisar comprometer 30 min num cold call. A reunião vira consequência, não pré-requisito.</p>
+      </div>
+      <div class="card">
+        <div class="icon">♻️</div>
+        <h4>Vira ativo de marketing reutilizável</h4>
+        <p>A LP pode ser disparada em todos os canais existentes (cold mail, LinkedIn, WhatsApp, Google Ads, eventos). Cada toque outbound passa a ter um CTA único: "roda o diagnóstico antes da gente conversar".</p>
+      </div>
+      <div class="card">
+        <div class="icon">📥</div>
+        <h4>Cria um funil novo de inbound</h4>
+        <p>Lead que sobe CSV sem pedir reunião também vira lead. BDR atua em quem entrou e não pediu contato — esses já estão semi-qualificados. Funil novo, sem canibalizar o existente.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🛡️</div>
+        <h4>Mata a fricção do NDA</h4>
+        <p>No outbound atual, NDA atrasa muito o ciclo (às vezes 2-3 semanas). Self-service não acessa sistemas internos, só processa o CSV — dispensa NDA inicial. Velocidade.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🎯</div>
+        <h4>Filtra ICP na entrada</h4>
+        <p>Gate de qualificação (+4.500 tickets, +5 operadores) na própria LP evita queimar tempo de BDR em SMB irrelevante. Quem passa do gate é, por definição, ICP qualificado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 4. BENCHMARK SALVY ═══════ -->
+<section id="benchmark" class="dark">
+  <div class="container">
+    <span class="eyebrow">04 · Benchmark</span>
+    <h2>A Salvy já validou esse playbook em outro mercado.</h2>
+    <p class="lead" style="margin-top: 14px;">A Salvy (operadora corporativa de telecom) usa o mesmo modelo: <em>"Mande sua fatura, descubra quanto pode economizar em telefonia."</em> Eles converteram isso em canal principal de aquisição. Adaptamos os ingredientes pro nosso domínio.</p>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="icon">💰</div>
+        <h4>Promessa numérica afiada</h4>
+        <p><strong>Salvy:</strong> "Descubra quanto desperdiça em telefonia."<br><strong>Nossa:</strong> "Descubra quanto da sua operação pode ser automatizada com IA."</p>
+      </div>
+      <div class="card">
+        <div class="icon">🚪</div>
+        <h4>Qualificação na porta</h4>
+        <p><strong>Salvy:</strong> "Mínimo de 10 linhas móveis."<br><strong>Nossa:</strong> "+4.500 tickets/mês e +5 operadores." Sem ICP relevante, lead não passa.</p>
+      </div>
+      <div class="card">
+        <div class="icon">3️⃣</div>
+        <h4>Fluxo de 3 passos visual</h4>
+        <p><strong>Ambos:</strong> Upload → Processamento → Resultado por email. Sem fricção mental — o cara vê o caminho inteiro antes de começar.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📖</div>
+        <h4>Tutorial inline por origem</h4>
+        <p><strong>Salvy:</strong> "Como baixar a fatura" por operadora (TIM, Vivo, Claro).<br><strong>Nossa:</strong> "Como exportar CSV" por helpdesk (Zendesk, HubSpot, Intercom, Crisp, Movidesk, Freshdesk).</p>
+      </div>
+      <div class="card">
+        <div class="icon">📨</div>
+        <h4>Entrega assíncrona</h4>
+        <p><strong>Salvy:</strong> Resultado por email + WhatsApp em minutos.<br><strong>Nossa:</strong> Resultado por email em até 2 dias úteis (mais profundo, com revisão humana).</p>
+      </div>
+      <div class="card">
+        <div class="icon">📊</div>
+        <h4>Social proof financeiro</h4>
+        <p><strong>Salvy:</strong> "R$ 12 milhões economizados."<br><strong>Nossa:</strong> "60%+ retenção N1 média da carteira, cases reais de Solides, Reserva, Cayena, Yampi, Remessa Online, Goomer."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 5. FUNIL COMPLETO ═══════ -->
+<section id="funil" class="funnel">
+  <div class="container">
+    <span class="eyebrow">05 · Funil de demanda</span>
+    <h2>Como a LP plugga em tudo que já fazemos.</h2>
+    <p class="lead" style="margin-top: 14px;">A LP do diagnóstico não substitui nenhum canal — ela vira o <strong style="color:white">destino comum</strong> de todos os canais de aquisição. Cada toque passa a ter o mesmo CTA único.</p>
+
+    <div class="funnel-board">
+      <!-- LAYER 1: Canais -->
+      <div class="funnel-layer">
+        <div class="funnel-label">↓ Canais de aquisição (existentes)</div>
+        <div class="funnel-row">
+          <span class="funnel-pill">📧 Cadência BizDev — Email/WPP/LinkedIn FUP</span>
+          <span class="funnel-pill">📞 Cadência BizDev — Cold call</span>
+          <span class="funnel-pill">💯 Cadência BizDev — Regra dos 100</span>
+          <span class="funnel-pill">🔗 LinkedIn — founders e membros</span>
+          <span class="funnel-pill">🎯 Google Ads</span>
+          <span class="funnel-pill">📰 Inbound orgânico (blog, eventos)</span>
+        </div>
+      </div>
+
+      <div class="funnel-arrow">↓ todos com CTA único ↓</div>
+
+      <!-- LAYER 2: LP -->
+      <div class="funnel-layer">
+        <div class="funnel-label">↓ Hub central</div>
+        <div class="funnel-row">
+          <span class="funnel-pill center">🌐 diagnostico.cloudhumans.com — submissão do CSV</span>
+        </div>
+      </div>
+
+      <div class="funnel-arrow">↓ pipeline automático ↓</div>
+
+      <!-- LAYER 3: Pipeline -->
+      <div class="funnel-layer">
+        <div class="funnel-label">↓ Pipeline interno (Fase 2)</div>
+        <div class="funnel-grid-2">
+          <div class="funnel-card">
+            <h5>📥 Captura</h5>
+            <p>Lead submete → email pro sales@cloudhumans.com com CSV anexado → registro automático no Airtable (Account + Contact, source = "diagnóstico self-service") → ping no #geracao-de-demanda no Slack.</p>
+          </div>
+          <div class="funnel-card">
+            <h5>🤖 Processamento</h5>
+            <p>BDR responsável recebe DM → roda a skill <code>sales-diagnostico</code> sobre o CSV → revisa o relatório gerado → envia link único pro lead por email + WhatsApp.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-arrow">↓ saída em 2 caminhos ↓</div>
+
+      <!-- LAYER 4: Outcomes -->
+      <div class="funnel-layer">
+        <div class="funnel-label">↓ Saídas</div>
+        <div class="funnel-grid-2">
+          <div class="funnel-card">
+            <h5>🎯 CTA acionado → reunião agendada</h5>
+            <p>Lead vê o relatório, clica no CTA "Quero implementar" → Calendly → reunião com AE direto. Fluxo curto, alta conversão.</p>
+          </div>
+          <div class="funnel-card">
+            <h5>👋 Sem ação → BDR atua</h5>
+            <p>Lead recebe diagnóstico, fica em silêncio. BDR atua em 3-5 dias com mensagem ancorada nos achados específicos da operação dele. Outbound aquecido.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 6. OPERAÇÃO NO DETALHE ═══════ -->
+<section id="operacao">
+  <div class="container">
+    <span class="eyebrow">06 · Operação no detalhe</span>
+    <h2>Onde o lead cai, quem age, em quanto tempo.</h2>
+    <p class="lead" style="margin-top: 14px;">A LP é a porta. Atrás dela tem CRM, Slack, BDR e SLA. Aqui o fluxo operacional fino — etapa por etapa, papel por papel.</p>
+
+    <!-- 6.1 Airtable -->
+    <h3 style="margin-top: 48px; font-size: 22px;">6.1 · No Airtable (base "cloud CRM OFICIAL")</h3>
+    <p style="margin-top: 10px; max-width: 760px;">Toda submissão da LP cria um registro novo na tabela <strong style="color: var(--text)">Leads (Cadência Pré-Vendas)</strong> — a mesma tabela que já alimenta o funil outbound atual. Diferença: campo <code style="color: var(--accent); background: var(--accent-soft); padding: 2px 6px; border-radius: 4px; font-size: 14px;">Source = "Diagnóstico Self-Service"</code>.</p>
+
+    <div style="margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;">
+      <div style="background: var(--bg); padding: 18px 24px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700;">
+        <span>Campo no Airtable</span>
+        <span>Origem do dado</span>
+        <span>Preenchido por</span>
+      </div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Account</strong><span style="color: var(--text-soft)">Lookup/create pelo domínio do email do lead</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Contact Name</strong><span style="color: var(--text-soft)">Campo "Nome" do form</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Contact Email</strong><span style="color: var(--text-soft)">Campo "Email corporativo"</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Contact Phone</strong><span style="color: var(--text-soft)">Campo "WhatsApp"</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Cargo</strong><span style="color: var(--text-soft)">Campo "Cargo"</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Source</strong><span style="color: var(--text-soft)">Fixo: <code style="background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; font-size: 13px;">Diagnóstico Self-Service</code></span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Etapa</strong><span style="color: var(--text-soft)">Fixo: <code style="background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; font-size: 13px;">0.7 - Diagnóstico submetido</code> <em>(etapa nova a criar)</em></span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Helpdesk utilizado</strong><span style="color: var(--text-soft)">Campo "Helpdesk" do form</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Volume tickets/mês</strong><span style="color: var(--text-soft)">Campo "Volume" do form</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Operadores</strong><span style="color: var(--text-soft)">Campo "Operadores" do form</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">CSV (anexo)</strong><span style="color: var(--text-soft)">Upload no form → salvo no Drive → link no Airtable</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Observação</strong><span style="color: var(--text-soft)">Campo livre "Algo que precisamos saber?"</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 14px;"><strong style="color: var(--text)">Bizdev responsável</strong><span style="color: var(--text-soft)">Round-robin (Caio · Arthur · Lara · Vinícius · Maitê) ou regra de carteira</span><span style="color: var(--accent); font-weight: 600">Automação Airtable</span></div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 16px; font-size: 14px;"><strong style="color: var(--text)">Timestamp Primeiro Toque</strong><span style="color: var(--text-soft)">Data da submissão</span><span style="color: var(--accent); font-weight: 600">Endpoint Vercel</span></div>
+    </div>
+
+    <div class="callout" style="margin-top: 24px;">
+      <p><strong>Etapa nova a criar:</strong> <code style="background: rgba(0,0,0,0.06); color: var(--text); padding: 2px 6px; border-radius: 4px; font-size: 14px;">0.7 - Diagnóstico submetido</code>. Fica entre a 0.5 (Disponível pra atacar) e a 1.0 (Tentativa de contato em andamento). Sinaliza: lead já demonstrou intenção <strong>antes</strong> de qualquer toque BDR. Prioridade alta no funil.</p>
+    </div>
+
+    <!-- 6.2 RACI -->
+    <h3 style="margin-top: 56px; font-size: 22px;">6.2 · Quem faz o quê (RACI por fase)</h3>
+    <p style="margin-top: 10px; max-width: 760px;">Cada fase do roadmap muda a divisão de responsabilidades. Aqui os 4 papéis principais:</p>
+
+    <div style="margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;">
+      <div style="background: var(--bg); padding: 18px 24px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 160px 1fr 1fr 1fr; gap: 16px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700;">
+        <span>Papel</span>
+        <span>Fase 1 · MVP</span>
+        <span>Fase 2 · Pipeline</span>
+        <span>Fase 3 · Automatizada</span>
+      </div>
+      <div style="padding: 18px 24px; display: grid; grid-template-columns: 160px 1fr 1fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; line-height: 1.5;">
+        <strong style="color: var(--text)">Lead<br><span style="font-weight: 400; color: var(--muted); font-size: 12px;">(prospect)</span></strong>
+        <span style="color: var(--text-soft)">Submete CSV via LP. Recebe email com diagnóstico em 2 dias úteis.</span>
+        <span style="color: var(--text-soft)">Submete CSV via LP. Recebe email + ping no WhatsApp em 2 dias úteis.</span>
+        <span style="color: var(--text-soft)">Submete CSV via LP. Recebe diagnóstico em <strong>5–15 min</strong> automatizado + revisão humana opcional.</span>
+      </div>
+      <div style="padding: 18px 24px; display: grid; grid-template-columns: 160px 1fr 1fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; line-height: 1.5;">
+        <strong style="color: var(--text)">BDR<br><span style="font-weight: 400; color: var(--muted); font-size: 12px;">(Caio, Arthur, Lara…)</span></strong>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">R</strong> Recebe email no sales@. Roda skill <code style="background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 12px;">sales-diagnostico</code> manual. Envia relatório pro lead.</span>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">R</strong> Recebe DM no Slack #geracao-de-demanda. Roda skill + revisa. Envia. Faz follow-up em 3 dias se sem ação.</span>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">A</strong> Apenas revisa output automático antes do envio. Foca em outbound e follow-up qualificado.</span>
+      </div>
+      <div style="padding: 18px 24px; display: grid; grid-template-columns: 160px 1fr 1fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; line-height: 1.5;">
+        <strong style="color: var(--text)">AE<br><span style="font-weight: 400; color: var(--muted); font-size: 12px;">(Bruno, Maitê, Vinícius)</span></strong>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">C</strong> Recebe reunião agendada se lead acionar o CTA do relatório. Conduz 1ª reunião.</span>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">C</strong> Mesma coisa. Calendly automaticamente atualiza Airtable pra etapa "4.1 - 1st meeting agendada".</span>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">C</strong> Idem. Recebe contexto pré-reunião com achados do diagnóstico já anexados.</span>
+      </div>
+      <div style="padding: 18px 24px; display: grid; grid-template-columns: 160px 1fr 1fr 1fr; gap: 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; line-height: 1.5;">
+        <strong style="color: var(--text)">Eng<br><span style="font-weight: 400; color: var(--muted); font-size: 12px;">(plataforma)</span></strong>
+        <span style="color: var(--text-soft)"><em style="color: var(--muted)">— sem envolvimento.</em> HTML estático na Vercel, FormSubmit como middleware.</span>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">R</strong> Cria endpoint <code style="background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 12px;">/api/submit.js</code> na Vercel. Integra Airtable + Slack + Drive.</span>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">R</strong> Mantém pipeline + monitora. Conecta skill via worker. Adiciona tracking, scoring, A/B.</span>
+      </div>
+      <div style="padding: 18px 24px; display: grid; grid-template-columns: 160px 1fr 1fr 1fr; gap: 16px; font-size: 13.5px; line-height: 1.5;">
+        <strong style="color: var(--text)">CS<br><span style="font-weight: 400; color: var(--muted); font-size: 12px;">(quando virar cliente)</span></strong>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">I</strong> Recebe handover via skill <code style="background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 12px;">comercial-handover</code> quando opp fechar (5.won).</span>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">I</strong> Idem. CS herda contexto completo do diagnóstico original como input pro onboarding.</span>
+        <span style="color: var(--text-soft)"><strong style="color: var(--accent)">I</strong> Idem.</span>
+      </div>
+    </div>
+
+    <p style="margin-top: 14px; font-size: 12.5px; color: var(--muted);">Legenda RACI: <strong style="color: var(--accent)">R</strong> Responsável (executa) · <strong style="color: var(--accent)">A</strong> Aprovador (revisa) · <strong style="color: var(--accent)">C</strong> Consultado · <strong style="color: var(--accent)">I</strong> Informado.</p>
+
+    <!-- 6.3 SLA timeline -->
+    <h3 style="margin-top: 56px; font-size: 22px;">6.3 · SLA por step (Fase 2)</h3>
+    <p style="margin-top: 10px; max-width: 760px;">Timeline operacional do lead — do submit até reunião agendada ou follow-up. Esses SLAs são <strong style="color: var(--text)">obrigações internas</strong>, não promessas pro cliente.</p>
+
+    <div style="margin-top: 32px; position: relative; padding-left: 32px;">
+      <div style="position: absolute; left: 11px; top: 12px; bottom: 12px; width: 2px; background: var(--border);"></div>
+
+      <div style="position: relative; margin-bottom: 24px;">
+        <div style="position: absolute; left: -32px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700;">1</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px;">
+          <div style="display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px;"><span style="font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;">T+0</span><strong style="color: var(--text); font-size: 15px;">Lead submete o CSV</strong></div>
+          <p style="color: var(--text-soft); font-size: 14px;">Form enviado na LP → endpoint Vercel recebe → valida campos obrigatórios + tipo de arquivo.</p>
+        </div>
+      </div>
+
+      <div style="position: relative; margin-bottom: 24px;">
+        <div style="position: absolute; left: -32px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700;">2</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px;">
+          <div style="display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px;"><span style="font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;">T+30s</span><strong style="color: var(--text); font-size: 15px;">Pipeline registra e notifica</strong></div>
+          <p style="color: var(--text-soft); font-size: 14px;">CSV vai pro Drive · Airtable cria Lead na etapa <code style="background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 3px; font-size: 13px;">0.7 - Diagnóstico submetido</code> · Slack #geracao-de-demanda recebe ping com link · Lead recebe auto-resposta no email.</p>
+        </div>
+      </div>
+
+      <div style="position: relative; margin-bottom: 24px;">
+        <div style="position: absolute; left: -32px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700;">3</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px;">
+          <div style="display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px;"><span style="font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;">T+5min</span><strong style="color: var(--text); font-size: 15px;">BDR atribuído recebe DM no Slack</strong></div>
+          <p style="color: var(--text-soft); font-size: 14px;">Round-robin escolhe BDR · DM contém: nome, empresa, helpdesk, volume estimado, link pro CSV, link pro Airtable, checklist do que fazer.</p>
+        </div>
+      </div>
+
+      <div style="position: relative; margin-bottom: 24px;">
+        <div style="position: absolute; left: -32px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700;">4</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px;">
+          <div style="display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px;"><span style="font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;">T+0 → T+48h</span><strong style="color: var(--text); font-size: 15px;">BDR roda skill e revisa</strong></div>
+          <p style="color: var(--text-soft); font-size: 14px;">Roda <code style="background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 13px;">sales-diagnostico</code> em cima do CSV · output gera HTML + XLSX · BDR revisa, ajusta texto se necessário, hospeda HTML em URL única.</p>
+        </div>
+      </div>
+
+      <div style="position: relative; margin-bottom: 24px;">
+        <div style="position: absolute; left: -32px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700;">5</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px;">
+          <div style="display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px;"><span style="font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;">T ≤ 48h</span><strong style="color: var(--text); font-size: 15px;">Envio do diagnóstico pro lead</strong></div>
+          <p style="color: var(--text-soft); font-size: 14px;">Email pro lead com link único + WhatsApp (Periskope) · Airtable atualiza etapa pra <code style="background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 3px; font-size: 13px;">0.8 - Diagnóstico entregue</code> · timestamp registrado.</p>
+        </div>
+      </div>
+
+      <div style="position: relative; margin-bottom: 24px;">
+        <div style="position: absolute; left: -32px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--green); border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700;">6a</div>
+        <div style="background: var(--surface); border: 1px solid var(--green); border-radius: var(--radius); padding: 18px 22px;">
+          <div style="display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px;"><span style="font-size: 12px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.06em;">T+0 a T+5d</span><strong style="color: var(--text); font-size: 15px;">CTA acionado → reunião agendada</strong></div>
+          <p style="color: var(--text-soft); font-size: 14px;">Lead clica em "Quero implementar" no relatório → Calendly do AE → reunião criada · Airtable vai pra <code style="background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 3px; font-size: 13px;">4.1 - 1st meeting agendada</code> · pinged no #sales-customer-meetings.</p>
+        </div>
+      </div>
+
+      <div style="position: relative;">
+        <div style="position: absolute; left: -32px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--warning, #F59E0B); border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700;">6b</div>
+        <div style="background: var(--surface); border: 1px solid #FBD38D; border-radius: var(--radius); padding: 18px 22px;">
+          <div style="display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px;"><span style="font-size: 12px; font-weight: 700; color: #B45309; text-transform: uppercase; letter-spacing: 0.06em;">T+3 a T+5d</span><strong style="color: var(--text); font-size: 15px;">Sem ação → BDR atua em follow-up aquecido</strong></div>
+          <p style="color: var(--text-soft); font-size: 14px;">BDR responsável recebe DM lembrete · faz outreach via WhatsApp/email <strong>ancorado em achado específico</strong> do relatório ("vi que 55% dos seus tickets são de acesso — vale 30 min pra discutir?") · Airtable atualiza etapa.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 36px;">
+      <p><strong>Por que esses SLAs importam:</strong> evita o cenário onde lead submete CSV, fica 4 dias sem retorno e perde o engajamento. Cada step tem dono claro e timestamp. Se o BDR não der conta em 48h, o lead vai pra fila de redistribuição automaticamente. <strong>Sem zona cinzenta.</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 7. LP ═══════ -->
+<section id="lp">
+  <div class="container">
+    <span class="eyebrow">07 · Arquitetura da landing</span>
+    <h2>10 blocos. Cada um com uma função clara.</h2>
+    <p class="lead" style="margin-top: 14px;">A LP não é um folder bonito — cada seção tem uma função no funil de conversão. Aqui o racional de cada uma:</p>
+
+    <div class="steps-vert">
+      <div class="step-vert">
+        <div class="num">01</div>
+        <div>
+          <h4>Hero · Promessa numérica + qualificação visível</h4>
+          <p>"Descubra quanto pode automatizar em IA" + filtro de ICP na porta (+4.500 tickets, +5 ops). Pré-filtra SMB antes de submeter.</p>
+        </div>
+      </div>
+      <div class="step-vert">
+        <div class="num">02</div>
+        <div>
+          <h4>Stats bar · Prova social numérica</h4>
+          <p>60%+ retenção média da carteira · 96% acurácia · 2 dias úteis. Os 3 números que fecham a tese: funciona, é preciso, é rápido.</p>
+        </div>
+      </div>
+      <div class="step-vert">
+        <div class="num">03</div>
+        <div>
+          <h4>Problema · 4 dores que ressoam</h4>
+          <p>Tickets repetitivos · Custo crescente · SLA difícil no pico · Sem visibilidade. Fala a língua de Head of CX / VP de Operações.</p>
+        </div>
+      </div>
+      <div class="step-vert">
+        <div class="num">04</div>
+        <div>
+          <h4>Como funciona · Fluxo de 3 passos</h4>
+          <p>Suba o CSV → Análise revisada por humano → Receba em 2 dias úteis. Tira a fricção mental ("será que vai dar trabalho?").</p>
+        </div>
+      </div>
+      <div class="step-vert">
+        <div class="num">05</div>
+        <div>
+          <h4>Tutorial inline · 6 helpdesks com passo-a-passo real</h4>
+          <p>Zendesk, HubSpot, Intercom, Crisp, Movidesk, Freshdesk. Tabs interativas (sem sair da página), instruções tiradas das docs oficiais, com nota de limitações reais (ex: "o CSV padrão do Intercom não traz texto da mensagem, ajudamos via API").</p>
+        </div>
+      </div>
+      <div class="step-vert">
+        <div class="num">06</div>
+        <div>
+          <h4>Preview interativo · Mockup vivo do diagnóstico</h4>
+          <p>Toggle de cenários (Conservador / Realista / Otimista), calculadora de ROI ao vivo (muda volume → recalcula economia anual), amostra auditável com PII removida. O lead já experimenta o produto antes de pedir.</p>
+        </div>
+      </div>
+      <div class="step-vert">
+        <div class="num">07</div>
+        <div>
+          <h4>Cases reais · Dados do CRM, sem inflar</h4>
+          <p>Solides 63% · Reserva 73% · Cayena 83% · Yampi 73% · Remessa Online 72% · Goomer 74%. Média honesta = 60%+. Disclaimer transparente: "Métrica: % tickets resolvidos sem escalada N2. Valores do CRM em maio/2026."</p>
+        </div>
+      </div>
+      <div class="step-vert">
+        <div class="num">08</div>
+        <div>
+          <h4>Form · Captura + qualificação dupla</h4>
+          <p>Nome, email corporativo, empresa, WhatsApp, helpdesk, cargo, volume, operadores, CSV, observação. Soft-warning se preencher abaixo do gate (deixa passar, mas avisa).</p>
+        </div>
+      </div>
+      <div class="step-vert">
+        <div class="num">09</div>
+        <div>
+          <h4>FAQ · 8 perguntas que destravam objeções</h4>
+          <p>O que acontece com meu CSV? · Preciso ser cliente? · Tem NDA? · Mínimo de quanto? · Funciona com qualquer helpdesk? · Que retenção esperar? Cada uma desmonta uma objeção comum.</p>
+        </div>
+      </div>
+      <div class="step-vert">
+        <div class="num">10</div>
+        <div>
+          <h4>CTA final + footer · Reforço e contato</h4>
+          <p>Última chance de submissão antes do scroll terminar. Footer com links pro site principal, política de privacidade, contatos diretos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 7. CASES ═══════ -->
+<section id="dados" class="dark">
+  <div class="container">
+    <span class="eyebrow">08 · Dados e ancoragem</span>
+    <h2>Cases reais, número médio honesto.</h2>
+    <p class="lead" style="margin-top: 14px;">Critério: filtrar a tabela Customer Success do Airtable por <code style="color: var(--accent); background: rgba(255,92,40,0.15); padding: 2px 6px; border-radius: 4px; font-size: 14px;">Type = "Novo Cliente"</code> e ordenar por <code style="color: var(--accent); background: rgba(255,92,40,0.15); padding: 2px 6px; border-radius: 4px; font-size: 14px;">var_mês</code> (retenção real). Resultado:</p>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="num neutral">73,8%</div>
+        <div class="label">Top 10 · média</div>
+        <div class="desc">Cherry-pick. Bom pra storytelling, mas não representativo.</div>
+      </div>
+      <div class="stat-card">
+        <div class="num neutral" style="color: var(--accent)">65%</div>
+        <div class="label">Top 20 · média</div>
+        <div class="desc">Faixa honesta. Esse é o número que escolhemos pra ancorar a página.</div>
+      </div>
+      <div class="stat-card">
+        <div class="num neutral">58%</div>
+        <div class="label">Top 30 · média</div>
+        <div class="desc">Conservador, inclui operações em curva de aprendizado.</div>
+      </div>
+      <div class="stat-card">
+        <div class="num neutral">83%</div>
+        <div class="label">Melhor case · Cayena</div>
+        <div class="desc">Mostra o teto possível, mas não vendemos esse número como média.</div>
+      </div>
+    </div>
+
+    <div class="callout" style="background: rgba(255,92,40,0.12); border-color: var(--accent); margin-top: 36px;">
+      <p style="color: white;"><strong style="color: var(--accent)">Decisão de comunicação:</strong> ancoramos no número da Top 20 ("mais de 60% em média"), citamos que os melhores cases passam de 80%, mas <strong style="color:white">não inflar</strong>. Lead que cair na nossa rede vai sentir que recebeu uma promessa honesta — protege a relação no longo prazo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 8. DECISÕES ═══════ -->
+<section id="decisoes">
+  <div class="container">
+    <span class="eyebrow">09 · Decisões importantes</span>
+    <h2>O que decidimos — e por quê.</h2>
+    <p class="lead" style="margin-top: 14px;">Toda página enxuta esconde dezenas de decisões. As mais importantes desse MVP:</p>
+
+    <div class="decisions">
+      <div class="decision">
+        <div class="what">SLA de 2 dias úteis (não real-time)</div>
+        <div class="why">O instinto seria "diagnóstico em 5 minutos". Mas a skill leva tempo real, e o BDR/AE precisa revisar antes de mandar pro cliente. <strong>2 dias úteis vira feature, não bug:</strong> mata o risco de alucinação ou erro na cara do lead e dá tempo de qualificar internamente.</div>
+      </div>
+      <div class="decision">
+        <div class="what">Qualificação por +4.500 tickets/mês</div>
+        <div class="why">Abaixo desse volume, automação tem ROI marginal e ICP errado. Em vez de tentar atender todo mundo, <strong>filtramos na porta</strong>. Quem cai abaixo recebe redirect pro fale-conosco do site principal.</div>
+      </div>
+      <div class="decision">
+        <div class="what">6 helpdesks (não 12 ou mais)</div>
+        <div class="why">Cobre os mais usados no Brasil: Zendesk, HubSpot, Intercom, Crisp, Movidesk, Freshdesk. <strong>Profundidade > amplitude.</strong> Cada um tem passo-a-passo real com limitação documentada. Outros helpdesks caem em "selecione Outro" e a gente trata caso a caso.</div>
+      </div>
+      <div class="decision">
+        <div class="what">Sem NDA inicial</div>
+        <div class="why">Self-service não acessa sistemas internos, só processa o CSV que o lead envia. <strong>Dispensa NDA — corta 2-3 semanas do ciclo.</strong> Quem exigir NDA antes da entrega marca no campo de observação.</div>
+      </div>
+      <div class="decision">
+        <div class="what">FormSubmit no MVP (Fase 1)</div>
+        <div class="why">Zero infraestrutura nova. Toda submissão cai como email no inbox do sales@cloudhumans.com com CSV anexado e auto-resposta pro lead. <strong>Validamos o canal antes de codar backend.</strong> Trocamos por endpoint Vercel quando o canal estiver provado.</div>
+      </div>
+      <div class="decision">
+        <div class="what">Preview interativo dentro da LP</div>
+        <div class="why">Em vez de explicar "você recebe um relatório", o lead já <strong>vê e brinca</strong> com uma versão mockada do diagnóstico (cenários, ROI, amostras). Reduz dúvida sobre o produto e aumenta intenção de conversão.</div>
+      </div>
+      <div class="decision">
+        <div class="what">Ancorar em 60%+ (não 90%)</div>
+        <div class="why">O número oficial do site CH é "até 90%". Mas é teto, não média. <strong>Pra esse funil de demanda, honestidade vale mais que hype.</strong> Lead que cair na expectativa de 90% e ver 70% na operação dele vai churnar — preferimos prometer 60% e entregar 70%.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 9. ROADMAP ═══════ -->
+<section id="roadmap" class="dark">
+  <div class="container">
+    <span class="eyebrow">10 · Roadmap</span>
+    <h2>3 fases até virar canal escalável.</h2>
+    <p class="lead" style="margin-top: 14px;">Cada fase tem entregável claro e critério de avanço. Não pulamos fase.</p>
+
+    <div class="roadmap-grid">
+      <div class="roadmap-card now">
+        <span class="phase">Fase 1 · Pronto</span>
+        <h4>LP funcional + email</h4>
+        <div class="status">Status: ✓ Construído · Pendente deploy</div>
+        <ul>
+          <li>HTML estático, single-file, brand cloudhumans.com</li>
+          <li>Form com FormSubmit → email pro sales@</li>
+          <li>Tutorial inline por helpdesk (6)</li>
+          <li>Preview interativo de cenários e ROI</li>
+          <li>Cases reais ancorados no Airtable</li>
+          <li>Subir em diagnostico.cloudhumans.com (Vercel)</li>
+        </ul>
+      </div>
+      <div class="roadmap-card">
+        <span class="phase">Fase 2 · Próxima</span>
+        <h4>Pipeline semi-manual</h4>
+        <div class="status">Status: 🟡 Planejado · Trigger = primeiros leads</div>
+        <ul>
+          <li>Endpoint Vercel custom (substitui FormSubmit)</li>
+          <li>Submissão → Airtable (Account + Contact, source = self-service)</li>
+          <li>Ping automático no Slack #geracao-de-demanda</li>
+          <li>CSV no Drive da Cloud Humans</li>
+          <li>BDR ainda roda skill manual + revisa</li>
+          <li>Tracking GTM/Mixpanel pra otimização</li>
+        </ul>
+      </div>
+      <div class="roadmap-card">
+        <span class="phase">Fase 3 · Visão</span>
+        <h4>Automação completa</h4>
+        <div class="status">Status: 🔵 Visão · Após validação do canal</div>
+        <ul>
+          <li>Skill <code>sales-diagnostico</code> roda automaticamente</li>
+          <li>BDR só revisa e aprova antes de enviar</li>
+          <li>Entrega via WhatsApp (Periskope) + email</li>
+          <li>Follow-up automatizado em 3 dias se sem ação</li>
+          <li>Lead scoring por teto de automação detectado</li>
+          <li>Google Ads + LinkedIn Ads apontando pra LP</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 10. KPIs ═══════ -->
+<section id="kpis">
+  <div class="container">
+    <span class="eyebrow">11 · KPIs e sucesso</span>
+    <h2>Como vamos saber que funcionou.</h2>
+    <p class="lead" style="margin-top: 14px;">Métricas em 2 níveis: <strong>operacionais</strong> (saúde do canal) e <strong>de impacto</strong> (movimento na meta principal).</p>
+
+    <h3 style="margin-top: 40px; font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);">Métricas operacionais (canal saudável?)</h3>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="icon">👁️</div>
+        <div class="body"><h5>Visitantes únicos / mês</h5><p>Total de tráfego na LP. Mede sucesso de distribuição (cadências + ads).</p></div>
+      </div>
+      <div class="kpi">
+        <div class="icon">📤</div>
+        <div class="body"><h5>Taxa de submissão (visitante → CSV)</h5><p>Meta inicial: 8-12%. Mede quão convincente é a oferta + UX do form.</p></div>
+      </div>
+      <div class="kpi">
+        <div class="icon">✅</div>
+        <div class="body"><h5>% de submissões qualificadas (ICP)</h5><p>Quem passou do gate (+4.500 tickets, +5 ops). Meta: >70%.</p></div>
+      </div>
+      <div class="kpi">
+        <div class="icon">⏱️</div>
+        <div class="body"><h5>Tempo médio de entrega</h5><p>Da submissão até envio do diagnóstico. Meta: ≤ 2 dias úteis.</p></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 48px; font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);">Métricas de impacto (move a meta?)</h3>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="icon">📈</div>
+        <div class="body"><h5>Conversão diagnóstico → reunião</h5><p>Meta: 25%+. Lead que recebe o relatório aceita conversar.</p></div>
+      </div>
+      <div class="kpi">
+        <div class="icon">🚀</div>
+        <div class="body"><h5>Conversão reunião → opp ganha</h5><p>Comparar com o funil atual (vindo de outbound puro). Esperamos uplift.</p></div>
+      </div>
+      <div class="kpi">
+        <div class="icon">⏳</div>
+        <div class="body"><h5>Ciclo de vendas (lead → fechado)</h5><p>Hipótese: leads via diagnóstico fecham mais rápido (já estão aquecidos). Acompanhar trimestralmente.</p></div>
+      </div>
+      <div class="kpi">
+        <div class="icon">💰</div>
+        <div class="body"><h5>CAC do canal "diagnóstico self-service"</h5><p>Custo do diagnóstico (tempo do BDR + ads + infra) / opps ganhas. Comparar com CAC do outbound atual.</p></div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 44px;">
+      <p><strong>Critério de avanço pra Fase 2:</strong> 10+ submissões qualificadas no primeiro mês + pelo menos 2 reuniões agendadas atribuíveis ao canal. Se bater isso, codamos o endpoint Vercel + Airtable + Slack.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 12. LISTAS + PROJEÇÃO ═══════ -->
+<section id="projecao" class="dark">
+  <div class="container">
+    <span class="eyebrow">12 · Próximas listas + projeção</span>
+    <h2>Onde a gente ataca primeiro — e quanto isso move a agulha.</h2>
+    <p class="lead" style="margin-top: 14px;">A LP funciona em qualquer canal, mas pra validar o canal rápido precisamos focar em <strong style="color:white">4 listas com baixo CAC e alta probabilidade de conversão</strong>. Aqui as listas e a projeção de impacto nos próximos 14 dias.</p>
+
+    <h3 style="margin-top: 48px; font-size: 22px; color: white;">4 listas pra atacar imediatamente</h3>
+
+    <div style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); border-radius: var(--radius); padding: 26px;">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 14px;">
+          <span style="background: var(--accent); color: white; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;">LISTA A</span>
+          <span style="font-size: 12px; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;">Custo zero · alta intenção</span>
+        </div>
+        <h4 style="color: white; margin-bottom: 8px;">Reativação de Etapa 2 sem resposta</h4>
+        <p style="color: rgba(255,255,255,0.75); font-size: 14.5px;">Leads que receberam mensagem da cadência outbound há +14 dias e não responderam. Já são ICP, já foram identificados, custo zero pra retoque.</p>
+        <div style="margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.10); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
+          <div><div style="color: rgba(255,255,255,0.55); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 600;">Volume estimado</div><strong style="color: white;">~400 contas</strong></div>
+          <div><div style="color: rgba(255,255,255,0.55); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 600;">Canal</div><strong style="color: white;">WhatsApp + email</strong></div>
+        </div>
+        <div style="margin-top: 14px; background: rgba(255,92,40,0.10); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; font-size: 13px; color: rgba(255,255,255,0.85);">
+          <strong style="color: var(--accent);">Gancho:</strong> "Antes da gente conversar, roda 5 min de diagnóstico — você vê o teto de automação real da sua operação."
+        </div>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); border-radius: var(--radius); padding: 26px;">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 14px;">
+          <span style="background: var(--accent); color: white; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;">LISTA B</span>
+          <span style="font-size: 12px; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;">Warm audience · alto volume</span>
+        </div>
+        <h4 style="color: white; margin-bottom: 8px;">LinkedIn followers Cloud Humans + founders</h4>
+        <p style="color: rgba(255,255,255,0.75); font-size: 14.5px;">~3-5k seguidores que acompanham o Claudio, a Cloud Humans e os founders mas nunca foram tocados em cadência direta. Audiência aquecida sem ativação.</p>
+        <div style="margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.10); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
+          <div><div style="color: rgba(255,255,255,0.55); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 600;">Alcance estimado</div><strong style="color: white;">~1.500 em 14d</strong></div>
+          <div><div style="color: rgba(255,255,255,0.55); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 600;">Canal</div><strong style="color: white;">Post orgânico + DM</strong></div>
+        </div>
+        <div style="margin-top: 14px; background: rgba(255,92,40,0.10); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; font-size: 13px; color: rgba(255,255,255,0.85);">
+          <strong style="color: var(--accent);">Gancho:</strong> Post do Claudio anunciando a LP + DM direta pros perfis ICP que curtirem ("vi que você curtiu o post — quer rodar pra sua operação?").
+        </div>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); border-radius: var(--radius); padding: 26px;">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 14px;">
+          <span style="background: var(--accent); color: white; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;">LISTA C</span>
+          <span style="font-size: 12px; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;">Já te conhecem · alta conversão</span>
+        </div>
+        <h4 style="color: white; margin-bottom: 8px;">Participantes de eventos/webinars (últimos 6 meses)</h4>
+        <p style="color: rgba(255,255,255,0.75); font-size: 14.5px;">Leads que se inscreveram em eventos/lives da Cloud Humans mas não viraram opp. Já demonstraram interesse explícito — baixa fricção de identificação.</p>
+        <div style="margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.10); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
+          <div><div style="color: rgba(255,255,255,0.55); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 600;">Volume estimado</div><strong style="color: white;">~200 contatos</strong></div>
+          <div><div style="color: rgba(255,255,255,0.55); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 600;">Canal</div><strong style="color: white;">Email + WhatsApp</strong></div>
+        </div>
+        <div style="margin-top: 14px; background: rgba(255,92,40,0.10); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; font-size: 13px; color: rgba(255,255,255,0.85);">
+          <strong style="color: var(--accent);">Gancho:</strong> "Você participou da nossa live em [mês]. Lançamos o diagnóstico self-service — rode agora pra ver o potencial da sua operação."
+        </div>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); border-radius: var(--radius); padding: 26px;">
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 14px;">
+          <span style="background: var(--accent); color: white; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;">LISTA D</span>
+          <span style="font-size: 12px; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;">Inbound orgânico · sem custo</span>
+        </div>
+        <h4 style="color: white; margin-bottom: 8px;">Tráfego orgânico do cloudhumans.com + blog</h4>
+        <p style="color: rgba(255,255,255,0.75); font-size: 14.5px;">Visitantes que chegam organicamente ao site principal. Adicionar CTA pro diagnóstico no header, hero e fim das páginas mais visitadas converte sem custo de mídia.</p>
+        <div style="margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.10); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
+          <div><div style="color: rgba(255,255,255,0.55); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 600;">Tráfego estimado 14d</div><strong style="color: white;">~300 visitas</strong></div>
+          <div><div style="color: rgba(255,255,255,0.55); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 600;">Canal</div><strong style="color: white;">SEO + CTA no site</strong></div>
+        </div>
+        <div style="margin-top: 14px; background: rgba(255,92,40,0.10); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; font-size: 13px; color: rgba(255,255,255,0.85);">
+          <strong style="color: var(--accent);">Gancho:</strong> CTA "Roda 2 min de diagnóstico" no header e na thank-you page de qualquer formulário do site.
+        </div>
+      </div>
+    </div>
+
+    <!-- Projeção em 3 cenários -->
+    <h3 style="margin-top: 64px; font-size: 22px; color: white;">Projeção de impacto · próximos 14 dias</h3>
+    <p style="margin-top: 10px; color: rgba(255,255,255,0.75); max-width: 760px;">Calculado com base em <strong style="color:white">volume × taxa de conversão LP × taxa de conversão submissão→reunião</strong>. Conservador usa as piores conversões do mercado para LPs B2B; Realista usa benchmarks de inbound qualificado; Otimista assume que a curiosidade do tema + a ancoragem do Claudio criam um boom inicial.</p>
+
+    <div style="margin-top: 32px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); border-radius: var(--radius-lg); overflow: hidden;">
+      <div style="background: rgba(255,255,255,0.06); padding: 18px 24px; border-bottom: 1px solid rgba(255,255,255,0.10); display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.55); font-weight: 700;">
+        <span>Lista</span>
+        <span>Conservador</span>
+        <span>Realista</span>
+        <span>Otimista</span>
+        <span>Premissa</span>
+      </div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; color: rgba(255,255,255,0.85);">
+        <strong style="color: white;">A · Reativação Etapa 2</strong>
+        <span>2 reuniões</span>
+        <span>7 reuniões</span>
+        <span>11 reuniões</span>
+        <span style="font-size: 12.5px; color: rgba(255,255,255,0.6);">3%→8% submissão · 25%→35% reunião</span>
+      </div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; color: rgba(255,255,255,0.85);">
+        <strong style="color: white;">B · LinkedIn followers</strong>
+        <span>3 reuniões</span>
+        <span>10 reuniões</span>
+        <span>17 reuniões</span>
+        <span style="font-size: 12.5px; color: rgba(255,255,255,0.6);">1,5%→3,5% submissão · 30%→40% reunião</span>
+      </div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; color: rgba(255,255,255,0.85);">
+        <strong style="color: white;">C · Eventos/webinars</strong>
+        <span>2 reuniões</span>
+        <span>8 reuniões</span>
+        <span>11 reuniões</span>
+        <span style="font-size: 12.5px; color: rgba(255,255,255,0.6);">6%→12% submissão · 35%→45% reunião</span>
+      </div>
+      <div style="padding: 14px 24px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; color: rgba(255,255,255,0.85);">
+        <strong style="color: white;">D · Inbound orgânico</strong>
+        <span>1 reunião</span>
+        <span>3 reuniões</span>
+        <span>6 reuniões</span>
+        <span style="font-size: 12.5px; color: rgba(255,255,255,0.6);">5%→10% submissão · 30%→40% reunião</span>
+      </div>
+      <div style="padding: 18px 24px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 12px; background: rgba(255,92,40,0.12); font-size: 15px; font-weight: 700; color: white;">
+        <strong>TOTAL 14 dias</strong>
+        <strong style="color: var(--accent);">8 reuniões</strong>
+        <strong style="color: var(--accent);">28 reuniões</strong>
+        <strong style="color: var(--accent);">45 reuniões</strong>
+        <span></span>
+      </div>
+    </div>
+
+    <!-- Impacto na meta -->
+    <h3 style="margin-top: 64px; font-size: 22px; color: white;">Impacto na meta do mês de maio</h3>
+    <p style="margin-top: 10px; color: rgba(255,255,255,0.75); max-width: 760px;">Hoje (11/05) estamos com <strong style="color:white">14 reuniões realizadas</strong> de meta de 120. Projeção atual no ritmo puro de outbound: <strong style="color:white">42 reuniões no mês</strong>. Adicionando o canal novo nos próximos 14 dias (até ~25/05):</p>
+
+    <div class="stat-row" style="margin-top: 32px;">
+      <div class="stat-card">
+        <div class="num neutral" style="color: white;">42</div>
+        <div class="label">Projeção sem o canal</div>
+        <div class="desc">35% da meta · gap de 78 reuniões</div>
+      </div>
+      <div class="stat-card">
+        <div class="num neutral" style="color: var(--accent);">50</div>
+        <div class="label">Com canal · Conservador</div>
+        <div class="desc">42% da meta · gap de 70 reuniões</div>
+      </div>
+      <div class="stat-card">
+        <div class="num neutral" style="color: var(--accent);">70</div>
+        <div class="label">Com canal · Realista</div>
+        <div class="desc">58% da meta · gap de 50 reuniões</div>
+      </div>
+      <div class="stat-card">
+        <div class="num neutral" style="color: var(--accent);">87</div>
+        <div class="label">Com canal · Otimista</div>
+        <div class="desc">72% da meta · gap de 33 reuniões</div>
+      </div>
+    </div>
+
+    <div class="callout" style="background: rgba(255,92,40,0.12); border-color: var(--accent); margin-top: 36px;">
+      <p style="color: white;"><strong style="color: var(--accent);">Leitura honesta:</strong> mesmo no cenário otimista, não batemos os 120 reuniões da meta de maio — o canal foi lançado tarde no ciclo pra recuperar 100% do gap. <strong style="color:white">Mas o ponto não é maio.</strong> O ponto é <strong style="color:white">provar o canal em 14 dias</strong> e entrar em junho com a Fase 2 rodando full + as 4 listas no piloto automático. Junho/julho pode ser o primeiro mês onde a CH bate meta pelo canal de diagnóstico.</p>
+    </div>
+
+    <!-- Impacto na conversão -->
+    <h3 style="margin-top: 56px; font-size: 22px; color: white;">Impacto na taxa de conversão toque→reunião</h3>
+    <p style="margin-top: 10px; color: rgba(255,255,255,0.75); max-width: 760px;">Esse é o KPI estrutural do BizDev. Hoje está em <strong style="color:white">3,9%</strong>. Meta pra bater os 120 reuniões: <strong style="color:white">7,5%</strong>. Cenário realista do canal puxa a média mensal pra:</p>
+
+    <div style="margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px;">
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); border-radius: var(--radius); padding: 24px;">
+        <div style="font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 8px;">Hoje (sem canal)</div>
+        <div style="font-size: 38px; font-weight: 800; color: white; letter-spacing: -0.02em;">3,9%</div>
+        <div style="font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 6px;">19 reuniões / 491 toques</div>
+      </div>
+      <div style="background: rgba(255,92,40,0.12); border: 1px solid var(--accent); border-radius: var(--radius); padding: 24px;">
+        <div style="font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 8px;">Com canal (Realista) →</div>
+        <div style="font-size: 38px; font-weight: 800; color: var(--accent); letter-spacing: -0.02em;">5,4%</div>
+        <div style="font-size: 13px; color: rgba(255,255,255,0.85); margin-top: 6px;">+38% de conversão · ainda abaixo da meta, mas no caminho certo</div>
+      </div>
+      <div style="background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.20); border-radius: var(--radius); padding: 24px;">
+        <div style="font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 8px;">Meta pra bater 120</div>
+        <div style="font-size: 38px; font-weight: 800; color: rgba(255,255,255,0.6); letter-spacing: -0.02em;">7,5%</div>
+        <div style="font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 6px;">Atingível em junho com canal maduro + 4 listas em escala</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 64px; font-size: 22px; color: white;">Plano de ataque · próximos 7 dias</h3>
+    <div style="margin-top: 24px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); border-radius: var(--radius); padding: 28px;">
+      <ol style="list-style: none; counter-reset: planstep; padding: 0;">
+        <li style="counter-increment: planstep; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); font-size: 15px;">
+          <strong style="color: var(--accent);">D+1 (hoje):</strong> Subir <code style="background: rgba(255,255,255,0.08); color: white; padding: 2px 6px; border-radius: 4px; font-size: 13px;">diagnostico.cloudhumans.com</code> na Vercel + ativar FormSubmit. Aprovar copy com líder.
+        </li>
+        <li style="counter-increment: planstep; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); font-size: 15px;">
+          <strong style="color: var(--accent);">D+2:</strong> Lista A — disparar reativação pra leads em Etapa 2 (~400 contas) via WhatsApp/email com novo gancho do diagnóstico.
+        </li>
+        <li style="counter-increment: planstep; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); font-size: 15px;">
+          <strong style="color: var(--accent);">D+3:</strong> Lista B — post do Claudio no LinkedIn anunciando a LP + DM coordenada pros perfis ICP que engajarem.
+        </li>
+        <li style="counter-increment: planstep; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); font-size: 15px;">
+          <strong style="color: var(--accent);">D+4:</strong> Lista C — campanha de email pros participantes dos últimos 6 meses de eventos.
+        </li>
+        <li style="counter-increment: planstep; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); font-size: 15px;">
+          <strong style="color: var(--accent);">D+5:</strong> Lista D — adicionar CTA "Roda 2 min de diagnóstico" no header do <code style="background: rgba(255,255,255,0.08); color: white; padding: 2px 6px; border-radius: 4px; font-size: 13px;">cloudhumans.com</code>.
+        </li>
+        <li style="counter-increment: planstep; padding: 10px 0; color: rgba(255,255,255,0.85); font-size: 15px;">
+          <strong style="color: var(--accent);">D+7:</strong> Primeira leitura de resultados. Se >5 submissões qualificadas, validamos o canal e codamos Fase 2. Se &lt;5, ajustamos copy/gatilhos antes de escalar.
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ CLOSING ═══════ -->
+<section style="background: var(--bg-dark); color: white; padding: 88px 0; text-align: center; border: none;">
+  <div class="container">
+    <span class="eyebrow">Próximos passos</span>
+    <h2 style="color: white; max-width: 800px; margin: 0 auto;">Resumindo em uma frase.</h2>
+    <p class="lead" style="margin: 24px auto 0; color: rgba(255,255,255,0.85); font-size: 20px;">
+      Transformamos uma ferramenta de discovery interna em <strong style="color: var(--accent)">produto público</strong> pra <strong style="color: var(--accent)">acelerar a conversão</strong> do outbound — sem aumentar volume nem trocar quem já estamos atacando.
+    </p>
+    <p style="margin-top: 36px; color: rgba(255,255,255,0.55); font-size: 14px;">
+      MVP funcional pronto. Pendente: confirmação do líder · subir DNS · ativar FormSubmit · primeiros 10 leads de teste.
+    </p>
+  </div>
+</section>
+
+</body>
+</html>
